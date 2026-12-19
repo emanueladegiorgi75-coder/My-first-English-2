@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MY FIRST ENGLISH – Corso A1 Inclusivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Teacher / Whiteboard (LIM) Scaling */
+    body.lim-mode {
+      font-size: 1.25rem;
+    }
+    body.lim-mode .lim-scale-title {
+      font-size: 2.25rem !important;
+      line-height: 1.2;
+    }
+    body.lim-mode .lim-card {
+      padding: 1.75rem !important;
+    }
+    body.lim-mode .lim-emoji {
+      font-size: 4.5rem !important;
+    }
+    body.lim-mode .lim-btn {
+      min-height: 68px !important;
+      font-size: 1.35rem !important;
+      padding: 1rem 1.5rem !important;
+    }
+
+    /* Hide text toggle in Visual or Teacher mode */
+    body.hide-text .text-toggleable {
+      visibility: hidden;
+      opacity: 0;
+      height: 0;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden;
+    }
+    body.visual-mode .literacy-only {
+      display: none !important;
+    }
+
+    /* Subtle animations */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+
+    .touch-btn {
+      min-height: 52px;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Memory Card Flip */
+    .memory-card {
+      perspective: 1000px;
+    }
+    .memory-inner {
+      transition: transform 0.4s;
+      transform-style: preserve-3d;
+    }
+    .memory-card.flipped .memory-inner,
+    .memory-card.matched .memory-inner {
+      transform: rotateY(180deg);
+    }
+    .memory-front, .memory-back {
+      backface-visibility: hidden;
+    }
+    .memory-back {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER & ACCESSIBILITY CONTROLS -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
+      <!-- Row 1: Brand + Progress + Stars -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button onclick="goHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-xl shadow-md">
+            EN
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 group-hover:text-blue-700 transition">
+              MY FIRST ENGLISH
+            </h1>
+            <p class="text-xs text-slate-500 font-medium">A1 • Corso Inclusivo per Adulti</p>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Slow Audio Toggle -->
+          <button id="slowToggleBtn" onclick="toggleSlowAudio()"
+            class="touch-btn min-h-[42px] px-3 py-1.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm flex items-center gap-1.5 hover:border-blue-400"
+            title="Audio lento 0.75x">
+            <span id="slowIcon">🐢</span>
+            <span class="hidden sm:inline">Audio Lento</span>
+            <span id="slowBadge" class="ml-1 text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">OFF</span>
+          </button>
+
+          <!-- Stars Counter -->
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-sm sm:text-base">
+            <span>⭐</span>
+            <span id="globalStars">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Accessibility Modes + Progress Bar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-1 border-t border-slate-100">
+        <!-- Mode Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modeVisualBtn" onclick="setMode('visual')"
+            class="touch-btn min-h-[44px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border-2 transition">
+            <span>👁️👂</span>
+            <span>VISIVA E ORALE</span>
+          </button>
+          <button id="modeReadBtn" onclick="setMode('read')"
+            class="touch-btn min-h-[44px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border-2 transition">
+            <span>📖✍️</span>
+            <span>LETTURA E SCRITTURA</span>
+          </button>
+          <button id="modeLimBtn" onclick="toggleLimMode()"
+            class="touch-btn min-h-[44px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border-2 border-purple-200 bg-purple-50 text-purple-800 hover:bg-purple-100 transition">
+            <span>🖥️</span>
+            <span>DOCENTE / LIM</span>
+          </button>
+          <!-- Extra Show/Hide text toggle for LIM mode -->
+          <button id="hideTextBtn" onclick="toggleHideText()"
+            class="hidden touch-btn min-h-[44px] px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100">
+            <span>🙈</span> Nascondi Testo
+          </button>
+        </div>
+
+        <!-- Global Progress Bar -->
+        <div class="flex items-center gap-3 min-w-[200px] lg:max-w-xs w-full">
+          <div class="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div id="globalProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <span id="globalProgressText" class="text-xs font-bold text-slate-600 whitespace-nowrap">0/27</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8">
+    <!-- Toast / Feedback Banner -->
+    <div id="feedbackBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 rounded-2xl shadow-xl font-bold text-base sm:text-lg flex items-center gap-3 animate-pop max-w-[92vw]">
+      <span id="feedbackIcon" class="text-2xl">🎉</span>
+      <span id="feedbackText">Ottimo lavoro!</span>
+    </div>
+
+    <!-- VIEW: HOME -->
+    <section id="homeView" class="space-y-6 animate-pop">
+      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+          <h2 class="text-2xl sm:text-3xl font-extrabold lim-scale-title">Benvenuti! / Welcome!</h2>
+          <p class="text-blue-100 text-sm sm:text-base font-medium">
+            Scegli un'unità. Ascolta, guarda e ripeti ad alta voce.
+            <span class="literacy-only block mt-1 opacity-90">Choose a unit. Listen, look, and repeat out loud.</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="speakIT('Benvenuti! Scegli una unità per iniziare. Ascolta e ripeti ad alta voce.')"
+            class="touch-btn lim-btn px-5 py-3 rounded-2xl bg-white text-blue-700 font-bold shadow hover:bg-blue-50 flex items-center gap-2">
+            <span class="text-xl">🔊</span> Ascolta
+          </button>
+          <button onclick="resetProgressConfirm()"
+            class="touch-btn px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm border border-white/25"
+            title="Azzera progressi">
+            🔄 Azzera
+          </button>
+        </div>
+      </div>
+
+      <!-- 9 Units Grid -->
+      <div id="unitsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- VIEW: UNIT DASHBOARD (Activities Menu) -->
+    <section id="unitView" class="hidden space-y-6 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="goHome()" class="touch-btn lim-btn px-4 py-2.5 rounded-xl bg-white border-2 border-slate-200 text-slate-700 font-bold hover:border-blue-400 flex items-center gap-2">
+          ← Home
+        </button>
+        <div id="unitHeaderBadge" class="px-4 py-2 rounded-xl font-bold text-sm bg-blue-50 text-blue-700 border border-blue-200">
+          Unit 1
+        </div>
+      </div>
+
+      <div id="unitBanner" class="rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="unitIconBig" class="text-5xl sm:text-6xl bg-white/20 p-3 rounded-2xl lim-emoji">👋</div>
+          <div>
+            <h2 id="unitTitle" class="text-2xl sm:text-3xl font-extrabold lim-scale-title">Hello!</h2>
+            <p id="unitSubtitle" class="text-white/90 text-sm sm:text-base font-medium mt-1">Saluti e cortesia</p>
+          </div>
+        </div>
+        <button id="unitListenTitleBtn" class="touch-btn lim-btn px-5 py-3 rounded-2xl bg-white text-slate-900 font-bold shadow flex items-center gap-2">
+          <span class="text-xl">🔊</span> Ascolta
+        </button>
+      </div>
+
+      <div id="activitiesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- VIEW: ACTIVITY PLAYER -->
+    <section id="activityView" class="hidden space-y-5 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="backToUnit()" class="touch-btn lim-btn px-4 py-2.5 rounded-xl bg-white border-2 border-slate-200 text-slate-700 font-bold hover:border-blue-400 flex items-center gap-2">
+          ← Unità
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="restartCurrentActivity()" class="touch-btn px-4 py-2.5 rounded-xl bg-amber-50 border-2 border-amber-200 text-amber-800 font-bold hover:bg-amber-100 flex items-center gap-1.5">
+            🔄 Ripeti
+          </button>
+          <button id="nextActivityTopBtn" onclick="goNextActivity()" class="hidden touch-btn px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 flex items-center gap-1.5">
+            Avanti →
+          </button>
+        </div>
+      </div>
+
+      <!-- Instruction Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span id="actTypeBadge" class="inline-block text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 mb-1.5">Attività</span>
+          <h3 id="actInstruction" class="text-lg sm:text-xl font-extrabold text-slate-900 lim-scale-title">Ascolta e tocca la figura giusta</h3>
+        </div>
+        <button id="actListenInstructionBtn" class="touch-btn lim-btn px-4 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 border-2 border-indigo-200 font-bold hover:bg-indigo-100 flex items-center gap-2 whitespace-nowrap">
+          <span>🔊</span> Istruzioni
+        </button>
+      </div>
+
+      <!-- Dynamic Activity Workspace -->
+      <div id="activityContainer" class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm min-h-[340px]"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs sm:text-sm text-slate-500">
+    MY FIRST ENGLISH • Livello A1 QCER • Funziona offline nel browser senza registrazione.
+  </footer>
+
+  <!-- MODAL FOR RESET / COMPLETION -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl space-y-5 animate-pop">
+      <div id="modalEmoji" class="text-6xl">🎉</div>
+      <h3 id="modalTitle" class="text-2xl font-extrabold text-slate-900">Ottimo lavoro!</h3>
+      <p id="modalBody" class="text-slate-600 text-base font-medium">Hai completato questa attività.</p>
+      <div id="modalActions" class="flex flex-col sm:flex-row gap-3 justify-center pt-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. APP STATE & PERSISTENCE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'my_first_english_a1_progress_v1';
+
+    let appState = {
+      mode: 'read',       // 'visual' or 'read'
+      limMode: false,     // Teacher / Whiteboard mode
+      hideText: false,    // Hide English/Italian text toggle
+      slowAudio: false,   // 0.75x speed toggle
+      stars: 0,
+      completed: {},      // { "u1_a1": true, ... }
+      currentUnitId: null,
+      currentActivityIndex: 0
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.stars = parsed.stars || 0;
+          appState.completed = parsed.completed || {};
+        }
+      } catch (e) {
+        console.warn('Could not load progress', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          stars: appState.stars,
+          completed: appState.completed
+        }));
+      } catch (e) {
+        console.warn('Could not save progress', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. SPEECH SYNTHESIS (Web Speech API)
+    // =========================================================================
+    function speak(text, lang = 'en-GB') {
+      if (!('speechSynthesis' in window)) {
+        showBanner('Audio non supportato dal browser', '🔇', 'warning');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.rate = appState.slowAudio ? 0.72 : 0.92;
+      utter.pitch = 1.0;
+
+      // Try to pick a clear voice matching the language
+      const voices = window.speechSynthesis.getVoices();
+      const match = voices.find(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+      if (match) utter.voice = match;
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakEN(text) { speak(text, 'en-GB'); }
+    function speakIT(text) { speak(text, 'it-IT'); }
+
+    // =========================================================================
+    // 3. CURRICULUM DATA – 9 COMPLETE UNITS
+    // =========================================================================
+    const UNITS = [
+      {
+        id: 'u1',
+        num: 1,
+        title: 'Hello!',
+        itTitle: 'Saluti e formule di cortesia',
+        icon: '👋',
+        color: 'from-blue-500 to-cyan-600',
+        badge: 'bg-blue-100 text-blue-800',
+        vocab: [
+          { en: 'Hello', it: 'Ciao', icon: '👋', color: 'bg-blue-50 border-blue-200' },
+          { en: 'Good morning', it: 'Buongiorno', icon: '🌅', color: 'bg-amber-50 border-amber-200' },
+          { en: 'Good evening', it: 'Buonasera', icon: '🌆', color: 'bg-indigo-50 border-indigo-200' },
+          { en: 'Goodbye', it: 'Arrivederci', icon: '🚪', color: 'bg-slate-50 border-slate-300' },
+          { en: 'Please', it: 'Per favore', icon: '🙏', color: 'bg-emerald-50 border-emerald-200' },
+          { en: 'Thank you', it: 'Grazie', icon: '💐', color: 'bg-pink-50 border-pink-200' },
+          { en: 'Sorry', it: 'Scusa / Mi dispiace', icon: '😔', color: 'bg-orange-50 border-orange-200' },
+          { en: 'Excuse me', it: 'Mi scusi', icon: '✋', color: 'bg-teal-50 border-teal-200' }
+        ],
+        activities: [
+          { id: 'u1_a1', type: 'listenLook', title: 'Ascolta e guarda', itInst: 'Tocca le carte. Ascolta e ripeti ad alta voce.' },
+          { id: 'u1_a2', type: 'listenChoose', title: 'Ascolta e scegli', itInst: 'Ascolta la parola inglese e tocca la figura giusta.' },
+          { id: 'u1_a3', type: 'trueFalse', title: 'Vero o Falso', itInst: 'Guarda la figura e ascolta. È vero o falso?',
+            items: [
+              { en: 'Good morning', shownIcon: '🌅', shownLabel: 'Good morning', isTrue: true },
+              { en: 'Thank you', shownIcon: '🚪', shownLabel: 'Goodbye', isTrue: false },
+              { en: 'Goodbye', shownIcon: '🚪', shownLabel: 'Goodbye', isTrue: true },
+              { en: 'Good evening', shownIcon: '🌅', shownLabel: 'Good morning', isTrue: false }
+            ]
+          },
+          { id: 'u1_a4', type: 'quiz', title: 'Verifica finale', itInst: 'Piccola verifica: scegli la risposta giusta!',
+            questions: [
+              { promptEN: 'Good morning', promptIcon: '🌅', correct: 'Buongiorno', options: ['Buongiorno', 'Arrivederci', 'Grazie'] },
+              { promptEN: 'Thank you', promptIcon: '💐', correct: 'Grazie', options: ['Scusa', 'Grazie', 'Ciao'] },
+              { promptEN: 'Goodbye', promptIcon: '🚪', correct: 'Arrivederci', options: ['Per favore', 'Buonasera', 'Arrivederci'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u2',
+        num: 2,
+        title: 'About me',
+        itTitle: 'Nome, provenienza e presentazioni',
+        icon: '🌍',
+        color: 'from-emerald-500 to-teal-600',
+        badge: 'bg-emerald-100 text-emerald-800',
+        vocab: [
+          { en: 'My name is Sara', it: 'Mi chiamo Sara', icon: '👩🏽', color: 'bg-emerald-50 border-emerald-200' },
+          { en: 'I am from Italy', it: 'Vengo dall’Italia', icon: '🇮🇹', color: 'bg-green-50 border-green-200' },
+          { en: 'I am from Morocco', it: 'Vengo dal Marocco', icon: '🇲🇦', color: 'bg-red-50 border-red-200' },
+          { en: 'I am from Romania', it: 'Vengo dalla Romania', icon: '🇷🇴', color: 'bg-amber-50 border-amber-200' },
+          { en: 'I am from Nigeria', it: 'Vengo dalla Nigeria', icon: '🇳🇬', color: 'bg-emerald-50 border-emerald-300' },
+          { en: 'I am from Pakistan', it: 'Vengo dal Pakistan', icon: '🇵🇰', color: 'bg-teal-50 border-teal-200' },
+          { en: 'Nice to meet you', it: 'Piacere di conoscerti', icon: '🤝', color: 'bg-blue-50 border-blue-200' }
+        ],
+        activities: [
+          { id: 'u2_a1', type: 'listenLook', title: 'Ascolta e guarda', itInst: 'Ascolta le frasi di presentazione e ripeti.' },
+          { id: 'u2_a2', type: 'buildSentence', title: 'Costruisci la frase', itInst: 'Tocca le parole in ordine per fare la frase.',
+            sentences: [
+              { words: ['My', 'name', 'is', 'Sara'], it: 'Mi chiamo Sara', icon: '👩🏽' },
+              { words: ['I', 'am', 'from', 'Italy'], it: 'Vengo dall’Italia', icon: '🇮🇹' },
+              { words: ['Nice', 'to', 'meet', 'you'], it: 'Piacere di conoscerti', icon: '🤝' }
+            ]
+          },
+          { id: 'u2_a3', type: 'match', title: 'Abbina', itInst: 'Abbina la bandiera o figura alla frase giusta.' },
+          { id: 'u2_a4', type: 'quiz', title: 'Verifica finale', itInst: 'Scegli la frase giusta per presentarti.',
+            questions: [
+              { promptEN: 'What is your name?', promptIcon: '❓', correct: 'My name is Ali', options: ['My name is Ali', 'Goodbye', 'Thank you'] },
+              { promptEN: 'Where are you from?', promptIcon: '🌍', correct: 'I am from Morocco', options: ['Good morning', 'I am from Morocco', 'Please'] },
+              { promptEN: 'Nice to meet you', promptIcon: '🤝', correct: 'Piacere di conoscerti', options: ['Mi scusi', 'Buonasera', 'Piacere di conoscerti'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u3',
+        num: 3,
+        title: 'Alphabet',
+        itTitle: 'Alfabeto e lettere del proprio nome',
+        icon: '🔤',
+        color: 'from-violet-500 to-purple-600',
+        badge: 'bg-violet-100 text-violet-800',
+        vocab: [
+          { en: 'A', it: 'Vocale A', icon: '🅰️', color: 'bg-rose-50 border-rose-200' },
+          { en: 'E', it: 'Vocale E', icon: '🇪', color: 'bg-rose-50 border-rose-200' },
+          { en: 'I', it: 'Vocale I', icon: 'ℹ️', color: 'bg-rose-50 border-rose-200' },
+          { en: 'O', it: 'Vocale O', icon: '🅾️', color: 'bg-rose-50 border-rose-200' },
+          { en: 'U', it: 'Vocale U', icon: '🇺', color: 'bg-rose-50 border-rose-200' }
+        ],
+        activities: [
+          { id: 'u3_a1', type: 'alphabetBoard', title: 'Tastiera Alfabeto', itInst: 'Tocca le lettere per ascoltarle. Scrivi il tuo nome!' },
+          { id: 'u3_a2', type: 'listenChoose', title: 'Ascolta la lettera', itInst: 'Ascolta la vocale e tocca la lettera giusta.',
+            customPool: [
+              { en: 'A', it: 'A', icon: 'A', color: 'bg-violet-50 border-violet-200' },
+              { en: 'E', it: 'E', icon: 'E', color: 'bg-purple-50 border-purple-200' },
+              { en: 'I', it: 'I', icon: 'I', color: 'bg-indigo-50 border-indigo-200' },
+              { en: 'O', it: 'O', icon: 'O', color: 'bg-blue-50 border-blue-200' },
+              { en: 'U', it: 'U', icon: 'U', color: 'bg-fuchsia-50 border-fuchsia-200' }
+            ]
+          },
+          { id: 'u3_a3', type: 'quiz', title: 'Verifica finale', itInst: 'Qual è la lettera giusta?',
+            questions: [
+              { promptEN: 'A', promptIcon: '🔊', correct: 'A', options: ['A', 'E', 'O'] },
+              { promptEN: 'E', promptIcon: '🔊', correct: 'E', options: ['I', 'E', 'U'] },
+              { promptEN: 'O', promptIcon: '🔊', correct: 'O', options: ['A', 'O', 'I'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u4',
+        num: 4,
+        title: 'Numbers',
+        itTitle: 'Numeri da 0 a 20, età e telefono',
+        icon: '🔢',
+        color: 'from-amber-500 to-orange-600',
+        badge: 'bg-amber-100 text-amber-800',
+        vocab: [
+          { en: '0', it: 'Zero', icon: '0️⃣', color: 'bg-amber-50 border-amber-200' },
+          { en: '1', it: 'One', icon: '1️⃣', color: 'bg-amber-50 border-amber-200' },
+          { en: '2', it: 'Two', icon: '2️⃣', color: 'bg-amber-50 border-amber-200' },
+          { en: '3', it: 'Three', icon: '3️⃣', color: 'bg-amber-50 border-amber-200' },
+          { en: '4', it: 'Four', icon: '4️⃣', color: 'bg-amber-50 border-amber-200' },
+          { en: '5', it: 'Five', icon: '5️⃣', color: 'bg-amber-50 border-amber-200' },
+          { en: '6', it: 'Six', icon: '6️⃣', color: 'bg-orange-50 border-orange-200' },
+          { en: '7', it: 'Seven', icon: '7️⃣', color: 'bg-orange-50 border-orange-200' },
+          { en: '8', it: 'Eight', icon: '8️⃣', color: 'bg-orange-50 border-orange-200' },
+          { en: '9', it: 'Nine', icon: '9️⃣', color: 'bg-orange-50 border-orange-200' },
+          { en: '10', it: 'Ten', icon: '🔟', color: 'bg-orange-50 border-orange-200' },
+          { en: '15', it: 'Fifteen', icon: '15', color: 'bg-yellow-50 border-yellow-300' },
+          { en: '20', it: 'Twenty', icon: '20', color: 'bg-yellow-50 border-yellow-300' },
+          { en: 'How old are you?', it: 'Quanti anni hai?', icon: '🎂', color: 'bg-rose-50 border-rose-200' },
+          { en: 'What is your phone number?', it: 'Qual è il tuo numero?', icon: '📱', color: 'bg-blue-50 border-blue-200' }
+        ],
+        activities: [
+          { id: 'u4_a1', type: 'listenLook', title: 'Ascolta i numeri', itInst: 'Tocca ogni numero e ascolta come si dice in inglese.' },
+          { id: 'u4_a2', type: 'listenChoose', title: 'Ascolta e scegli', itInst: 'Ascolta il numero e tocca la carta giusta.',
+            customPool: [
+              { en: 'Three', it: '3', icon: '3️⃣', color: 'bg-amber-50 border-amber-200' },
+              { en: 'Seven', it: '7', icon: '7️⃣', color: 'bg-orange-50 border-orange-200' },
+              { en: 'Ten', it: '10', icon: '🔟', color: 'bg-yellow-50 border-yellow-200' },
+              { en: 'Fifteen', it: '15', icon: '15', color: 'bg-amber-50 border-amber-300' },
+              { en: 'Twenty', it: '20', icon: '20', color: 'bg-orange-50 border-orange-300' }
+            ]
+          },
+          { id: 'u4_a3', type: 'memory', title: 'Memory Numeri', itInst: 'Trova le coppie uguali!' },
+          { id: 'u4_a4', type: 'quiz', title: 'Verifica finale', itInst: 'Scegli la risposta giusta.',
+            questions: [
+              { promptEN: 'Five', promptIcon: '5️⃣', correct: '5', options: ['3', '5', '9'] },
+              { promptEN: 'Ten', promptIcon: '🔟', correct: '10', options: ['10', '20', '2'] },
+              { promptEN: 'How old are you?', promptIcon: '🎂', correct: 'I am 30', options: ['I am 30', 'Goodbye', 'Blue'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u5',
+        num: 5,
+        title: 'People and family',
+        itTitle: 'Persone, famiglia e pronomi',
+        icon: '👨‍👩‍👧‍👦',
+        color: 'from-rose-500 to-pink-600',
+        badge: 'bg-rose-100 text-rose-800',
+        vocab: [
+          { en: 'Man', it: 'Uomo', icon: '👨🏾', color: 'bg-blue-50 border-blue-200' },
+          { en: 'Woman', it: 'Donna', icon: '👩🏻', color: 'bg-pink-50 border-pink-200' },
+          { en: 'Mother', it: 'Madre', icon: '👩🏽', color: 'bg-rose-50 border-rose-200' },
+          { en: 'Father', it: 'Padre', icon: '👨🏻', color: 'bg-sky-50 border-sky-200' },
+          { en: 'Brother', it: 'Fratello', icon: '🧑🏽', color: 'bg-indigo-50 border-indigo-200' },
+          { en: 'Sister', it: 'Sorella', icon: '👩🏿', color: 'bg-fuchsia-50 border-fuchsia-200' },
+          { en: 'Husband', it: 'Marito', icon: '🤵', color: 'bg-slate-50 border-slate-300' },
+          { en: 'Wife', it: 'Moglie', icon: '👰🏽', color: 'bg-pink-50 border-pink-300' },
+          { en: 'He', it: 'Lui', icon: '👉👨', color: 'bg-blue-50 border-blue-300' },
+          { en: 'She', it: 'Lei', icon: '👉👩', color: 'bg-rose-50 border-rose-300' },
+          { en: 'We', it: 'Noi', icon: '👥', color: 'bg-emerald-50 border-emerald-200' },
+          { en: 'They', it: 'Loro', icon: '👫', color: 'bg-amber-50 border-amber-200' }
+        ],
+        activities: [
+          { id: 'u5_a1', type: 'listenLook', title: 'Ascolta e guarda', itInst: 'Ascolta i nomi della famiglia e i pronomi.' },
+          { id: 'u5_a2', type: 'match', title: 'Abbina', itInst: 'Abbina la figura alla parola inglese.' },
+          { id: 'u5_a3', type: 'trueFalse', title: 'Vero o Falso', itInst: 'Guarda la figura e ascolta. È vero o falso?',
+            items: [
+              { en: 'Mother', shownIcon: '👩🏽', shownLabel: 'Mother', isTrue: true },
+              { en: 'Father', shownIcon: '👩🏻', shownLabel: 'Woman', isTrue: false },
+              { en: 'We', shownIcon: '👥', shownLabel: 'We', isTrue: true },
+              { en: 'Man', shownIcon: '👨🏾', shownLabel: 'Man', isTrue: true }
+            ]
+          },
+          { id: 'u5_a4', type: 'quiz', title: 'Verifica finale', itInst: 'Scegli la parola giusta!',
+            questions: [
+              { promptEN: 'Mother', promptIcon: '👩🏽', correct: 'Madre', options: ['Madre', 'Padre', 'Fratello'] },
+              { promptEN: 'He', promptIcon: '👉👨', correct: 'Lui', options: ['Lei', 'Lui', 'Noi'] },
+              { promptEN: 'Sister', promptIcon: '👩🏿', correct: 'Sorella', options: ['Sorella', 'Uomo', 'Loro'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u6',
+        num: 6,
+        title: 'Everyday objects',
+        itTitle: 'Oggetti di uso quotidiano',
+        icon: '🔑',
+        color: 'from-cyan-600 to-blue-600',
+        badge: 'bg-cyan-100 text-cyan-800',
+        vocab: [
+          { en: 'Phone', it: 'Telefono', icon: '📱', color: 'bg-slate-50 border-slate-300' },
+          { en: 'Key', it: 'Chiave', icon: '🔑', color: 'bg-amber-50 border-amber-200' },
+          { en: 'Bag', it: 'Borsa', icon: '👜', color: 'bg-rose-50 border-rose-200' },
+          { en: 'Wallet', it: 'Portafoglio', icon: '👛', color: 'bg-orange-50 border-orange-200' },
+          { en: 'Water', it: 'Acqua', icon: '💧', color: 'bg-cyan-50 border-cyan-200' },
+          { en: 'Book', it: 'Libro', icon: '📖', color: 'bg-blue-50 border-blue-200' },
+          { en: 'Pen', it: 'Penna', icon: '🖊️', color: 'bg-indigo-50 border-indigo-200' },
+          { en: 'Glasses', it: 'Occhiali', icon: '👓', color: 'bg-slate-50 border-slate-300' },
+          { en: 'Bus ticket', it: 'Biglietto bus', icon: '🎫', color: 'bg-emerald-50 border-emerald-200' },
+          { en: 'Watch', it: 'Orologio', icon: '⌚', color: 'bg-teal-50 border-teal-200' }
+        ],
+        activities: [
+          { id: 'u6_a1', type: 'listenLook', title: 'Ascolta e guarda', itInst: 'Tocca gli oggetti e ascolta il nome in inglese.' },
+          { id: 'u6_a2', type: 'listenChoose', title: 'Ascolta e scegli', itInst: 'Ascolta la parola e tocca l’oggetto giusto.' },
+          { id: 'u6_a3', type: 'memory', title: 'Memory Oggetti', itInst: 'Trova le coppie uguali!' },
+          { id: 'u6_a4', type: 'quiz', title: 'Verifica finale', itInst: 'Come si dice in inglese?',
+            questions: [
+              { promptEN: 'Chiave', promptIcon: '🔑', correct: 'Key', options: ['Key', 'Water', 'Pen'] },
+              { promptEN: 'Acqua', promptIcon: '💧', correct: 'Water', options: ['Phone', 'Water', 'Book'] },
+              { promptEN: 'Biglietto bus', promptIcon: '🎫', correct: 'Bus ticket', options: ['Glasses', 'Watch', 'Bus ticket'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u7',
+        num: 7,
+        title: 'Verb BE',
+        itTitle: 'I am, you are, he is, she is...',
+        icon: '🧩',
+        color: 'from-indigo-600 to-violet-700',
+        badge: 'bg-indigo-100 text-indigo-800',
+        vocab: [
+          { en: 'I am', it: 'Io sono', icon: '🙋', color: 'bg-indigo-50 border-indigo-200' },
+          { en: 'You are', it: 'Tu sei', icon: '👉', color: 'bg-blue-50 border-blue-200' },
+          { en: 'He is', it: 'Lui è', icon: '👨', color: 'bg-sky-50 border-sky-200' },
+          { en: 'She is', it: 'Lei è', icon: '👩', color: 'bg-pink-50 border-pink-200' },
+          { en: 'We are', it: 'Noi siamo', icon: '👥', color: 'bg-emerald-50 border-emerald-200' },
+          { en: 'They are', it: 'Loro sono', icon: '👫', color: 'bg-amber-50 border-amber-200' }
+        ],
+        activities: [
+          { id: 'u7_a1', type: 'listenLook', title: 'Ascolta e guarda', itInst: 'Ascolta e ripeti il verbo essere (BE).' },
+          { id: 'u7_a2', type: 'fillBlank', title: 'Completa la frase', itInst: 'Scegli la parola giusta: am, is, are.',
+            items: [
+              { before: 'I', after: 'from Italy.', correct: 'am', options: ['am', 'is', 'are'], icon: '🇮🇹' },
+              { before: 'She', after: 'my sister.', correct: 'is', options: ['am', 'is', 'are'], icon: '👩' },
+              { before: 'We', after: 'in class.', correct: 'are', options: ['am', 'is', 'are'], icon: '👥' },
+              { before: 'He', after: 'my father.', correct: 'is', options: ['am', 'is', 'are'], icon: '👨' }
+            ]
+          },
+          { id: 'u7_a3', type: 'buildSentence', title: 'Costruisci la frase', itInst: 'Metti in ordine le parole.',
+            sentences: [
+              { words: ['I', 'am', 'a', 'student'], it: 'Io sono uno studente', icon: '🎓' },
+              { words: ['She', 'is', 'my', 'mother'], it: 'Lei è mia madre', icon: '👩🏽' },
+              { words: ['They', 'are', 'happy'], it: 'Loro sono felici', icon: '😊' }
+            ]
+          },
+          { id: 'u7_a4', type: 'quiz', title: 'Verifica finale', itInst: 'Scegli il verbo giusto!',
+            questions: [
+              { promptEN: 'I ___ happy.', promptIcon: '🙋', correct: 'am', options: ['am', 'is', 'are'] },
+              { promptEN: 'He ___ from Nigeria.', promptIcon: '👨', correct: 'is', options: ['am', 'is', 'are'] },
+              { promptEN: 'We ___ friends.', promptIcon: '👥', correct: 'are', options: ['am', 'is', 'are'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u8',
+        num: 8,
+        title: 'Colours and classroom',
+        itTitle: 'Colori e oggetti scolastici',
+        icon: '🎨',
+        color: 'from-fuchsia-500 to-rose-500',
+        badge: 'bg-fuchsia-100 text-fuchsia-800',
+        vocab: [
+          { en: 'Red', it: 'Rosso', icon: '🔴', color: 'bg-red-50 border-red-200' },
+          { en: 'Blue', it: 'Blu', icon: '🔵', color: 'bg-blue-50 border-blue-200' },
+          { en: 'Green', it: 'Verde', icon: '🟢', color: 'bg-green-50 border-green-200' },
+          { en: 'Yellow', it: 'Giallo', icon: '🟡', color: 'bg-yellow-50 border-yellow-300' },
+          { en: 'Black', it: 'Nero', icon: '⚫', color: 'bg-slate-100 border-slate-400' },
+          { en: 'White', it: 'Bianco', icon: '⚪', color: 'bg-white border-slate-300' },
+          { en: 'Orange', it: 'Arancione', icon: '🟠', color: 'bg-orange-50 border-orange-200' },
+          { en: 'Table', it: 'Tavolo', icon: '🪑', color: 'bg-amber-50 border-amber-200' },
+          { en: 'Door', it: 'Porta', icon: '🚪', color: 'bg-orange-50 border-orange-200' },
+          { en: 'Window', it: 'Finestra', icon: '🪟', color: 'bg-sky-50 border-sky-200' },
+          { en: 'Notebook', it: 'Quaderno', icon: '📓', color: 'bg-indigo-50 border-indigo-200' },
+          { en: 'Pencil', it: 'Matita', icon: '✏️', color: 'bg-yellow-50 border-yellow-200' }
+        ],
+        activities: [
+          { id: 'u8_a1', type: 'listenLook', title: 'Ascolta e guarda', itInst: 'Ascolta i colori e gli oggetti della classe.' },
+          { id: 'u8_a2', type: 'listenChoose', title: 'Ascolta e scegli', itInst: 'Ascolta e tocca il colore o oggetto giusto.' },
+          { id: 'u8_a3', type: 'match', title: 'Abbina', itInst: 'Abbina la figura alla parola inglese.' },
+          { id: 'u8_a4', type: 'quiz', title: 'Verifica finale', itInst: 'Scegli la risposta giusta!',
+            questions: [
+              { promptEN: 'Blue', promptIcon: '🔵', correct: 'Blu', options: ['Rosso', 'Blu', 'Verde'] },
+              { promptEN: 'Window', promptIcon: '🪟', correct: 'Finestra', options: ['Porta', 'Finestra', 'Tavolo'] },
+              { promptEN: 'Pencil', promptIcon: '✏️', correct: 'Matita', options: ['Matita', 'Quaderno', 'Nero'] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'u9',
+        num: 9,
+        title: 'Daily life',
+        itTitle: 'Azioni quotidiane e frasi semplici',
+        icon: '☕',
+        color: 'from-teal-600 to-emerald-600',
+        badge: 'bg-teal-100 text-teal-800',
+        vocab: [
+          { en: 'Wake up', it: 'Svegliarsi', icon: '⏰', color: 'bg-amber-50 border-amber-200' },
+          { en: 'Drink coffee', it: 'Bere il caffè', icon: '☕', color: 'bg-orange-50 border-orange-200' },
+          { en: 'Eat', it: 'Mangiare', icon: '🍽️', color: 'bg-rose-50 border-rose-200' },
+          { en: 'Work', it: 'Lavorare', icon: '💼', color: 'bg-slate-50 border-slate-300' },
+          { en: 'Study', it: 'Studiare', icon: '📚', color: 'bg-blue-50 border-blue-200' },
+          { en: 'Walk', it: 'Camminare', icon: '🚶', color: 'bg-emerald-50 border-emerald-200' },
+          { en: 'Sleep', it: 'Dormire', icon: '😴', color: 'bg-indigo-50 border-indigo-200' },
+          { en: 'Go home', it: 'Tornare a casa', icon: '🏠', color: 'bg-teal-50 border-teal-200' }
+        ],
+        activities: [
+          { id: 'u9_a1', type: 'listenLook', title: 'Ascolta e guarda', itInst: 'Ascolta le azioni di ogni giorno e ripeti.' },
+          { id: 'u9_a2', type: 'buildSentence', title: 'Costruisci la frase', itInst: 'Metti in ordine le parole per formare la frase.',
+            sentences: [
+              { words: ['I', 'drink', 'coffee'], it: 'Io bevo il caffè', icon: '☕' },
+              { words: ['I', 'go', 'home'], it: 'Io torno a casa', icon: '🏠' },
+              { words: ['I', 'study', 'English'], it: 'Io studio inglese', icon: '📚' }
+            ]
+          },
+          { id: 'u9_a3', type: 'trueFalse', title: 'Vero o Falso', itInst: 'Guarda l’immagine e ascolta. Vero o Falso?',
+            items: [
+              { en: 'Drink coffee', shownIcon: '☕', shownLabel: 'Drink coffee', isTrue: true },
+              { en: 'Sleep', shownIcon: '💼', shownLabel: 'Work', isTrue: false },
+              { en: 'Study', shownIcon: '📚', shownLabel: 'Study', isTrue: true },
+              { en: 'Go home', shownIcon: '🏠', shownLabel: 'Go home', isTrue: true }
+            ]
+          },
+          { id: 'u9_a4', type: 'quiz', title: 'Verifica finale', itInst: 'Ottimo percorso! Scegli la risposta giusta.',
+            questions: [
+              { promptEN: 'Drink coffee', promptIcon: '☕', correct: 'Bere il caffè', options: ['Bere il caffè', 'Dormire', 'Lavorare'] },
+              { promptEN: 'Go home', promptIcon: '🏠', correct: 'Tornare a casa', options: ['Mangiare', 'Tornare a casa', 'Svegliarsi'] },
+              { promptEN: 'Study', promptIcon: '📚', correct: 'Studiare', options: ['Camminare', 'Studiare', 'Dormire'] }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Calculate total activities
+    const TOTAL_ACTIVITIES = UNITS.reduce((acc, u) => acc + u.activities.length, 0);
+
+    // =========================================================================
+    // 4. UI MODE & HEADER CONTROLS
+    // =========================================================================
+    function setMode(mode) {
+      appState.mode = mode;
+      document.body.classList.toggle('visual-mode', mode === 'visual');
+      updateModeButtons();
+      // Refresh active view if inside an activity
+      if (!document.getElementById('activityView').classList.contains('hidden')) {
+        renderCurrentActivity();
+      } else if (!document.getElementById('unitView').classList.contains('hidden')) {
+        renderUnitDashboard();
+      } else {
+        renderHome();
+      }
+    }
+
+    function toggleLimMode() {
+      appState.limMode = !appState.limMode;
+      document.body.classList.toggle('lim-mode', appState.limMode);
+      const hideBtn = document.getElementById('hideTextBtn');
+      const limBtn = document.getElementById('modeLimBtn');
+      if (appState.limMode) {
+        hideBtn.classList.remove('hidden');
+        limBtn.classList.add('bg-purple-600', 'text-white', 'border-purple-600');
+        limBtn.classList.remove('bg-purple-50', 'text-purple-800', 'border-purple-200');
+      } else {
+        hideBtn.classList.add('hidden');
+        appState.hideText = false;
+        document.body.classList.remove('hide-text');
+        limBtn.classList.remove('bg-purple-600', 'text-white', 'border-purple-600');
+        limBtn.classList.add('bg-purple-50', 'text-purple-800', 'border-purple-200');
+      }
+    }
+
+    function toggleHideText() {
+      appState.hideText = !appState.hideText;
+      document.body.classList.toggle('hide-text', appState.hideText);
+      const btn = document.getElementById('hideTextBtn');
+      btn.innerHTML = appState.hideText ? '<span>👁️</span> Mostra Testo' : '<span>🙈</span> Nascondi Testo';
+    }
+
+    function toggleSlowAudio() {
+      appState.slowAudio = !appState.slowAudio;
+      const badge = document.getElementById('slowBadge');
+      const btn = document.getElementById('slowToggleBtn');
+      if (appState.slowAudio) {
+        badge.textContent = 'ON';
+        badge.className = 'ml-1 text-[10px] uppercase px-1.5 py-0.5 rounded bg-emerald-600 text-white';
+        btn.classList.add('border-emerald-400', 'bg-emerald-50');
+      } else {
+        badge.textContent = 'OFF';
+        badge.className = 'ml-1 text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-600';
+        btn.classList.remove('border-emerald-400', 'bg-emerald-50');
+      }
+    }
+
+    function updateModeButtons() {
+      const vBtn = document.getElementById('modeVisualBtn');
+      const rBtn = document.getElementById('modeReadBtn');
+      if (appState.mode === 'visual') {
+        vBtn.className = 'touch-btn min-h-[44px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border-2 bg-blue-600 text-white border-blue-600 shadow-sm';
+        rBtn.className = 'touch-btn min-h-[44px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border-2 bg-white text-slate-700 border-slate-200 hover:border-blue-300';
+      } else {
+        rBtn.className = 'touch-btn min-h-[44px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border-2 bg-blue-600 text-white border-blue-600 shadow-sm';
+        vBtn.className = 'touch-btn min-h-[44px] px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border-2 bg-white text-slate-700 border-slate-200 hover:border-blue-300';
+      }
+    }
+
+    function updateGlobalStats() {
+      const doneCount = Object.keys(appState.completed).filter(k => appState.completed[k]).length;
+      const pct = Math.round((doneCount / TOTAL_ACTIVITIES) * 100);
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('globalProgressText').textContent = `${doneCount}/${TOTAL_ACTIVITIES}`;
+      document.getElementById('globalStars').textContent = appState.stars;
+    }
+
+    // =========================================================================
+    // 5. FEEDBACK BANNER & MODAL
+    // =========================================================================
+    let bannerTimer;
+    function showBanner(msg, icon = '🎉', type = 'success') {
+      const el = document.getElementById('feedbackBanner');
+      const iconEl = document.getElementById('feedbackIcon');
+      const textEl = document.getElementById('feedbackText');
+      iconEl.textContent = icon;
+      textEl.textContent = msg;
+
+      el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-6 py-3.5 rounded-2xl shadow-xl font-bold text-base sm:text-lg flex items-center gap-3 animate-pop max-w-[92vw] ';
+      if (type === 'success') el.classList.add('bg-emerald-600', 'text-white');
+      else if (type === 'error') el.classList.add('bg-rose-600', 'text-white');
+      else el.classList.add('bg-slate-800', 'text-white');
+
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => { el.classList.add('hidden'); }, 2200);
+    }
+
+    function showModal(emoji, title, body, buttonsHtml) {
+      document.getElementById('modalEmoji').textContent = emoji;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').textContent = body;
+      document.getElementById('modalActions').innerHTML = buttonsHtml;
+      document.getElementById('customModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
+
+    function resetProgressConfirm() {
+      showModal(
+        '🔄',
+        'Azzera progressi?',
+        'Vuoi ricominciare tutto da capo?',
+        `<button onclick="closeModal()" class="touch-btn px-5 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold">Annulla</button>
+         <button onclick="doResetProgress()" class="touch-btn px-5 py-3 rounded-xl bg-rose-600 text-white font-bold">Sì, azzera</button>`
+      );
+    }
+
+    function doResetProgress() {
+      appState.stars = 0;
+      appState.completed = {};
+      saveProgress();
+      updateGlobalStats();
+      closeModal();
+      renderHome();
+      showBanner('Progressi azzerati', '✨', 'info');
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION
+    // =========================================================================
+    function showView(viewId) {
+      ['homeView', 'unitView', 'activityView'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      appState.currentUnitId = null;
+      renderHome();
+      showView('homeView');
+    }
+
+    function openUnit(unitId) {
+      appState.currentUnitId = unitId;
+      renderUnitDashboard();
+      showView('unitView');
+    }
+
+    function backToUnit() {
+      renderUnitDashboard();
+      showView('unitView');
+    }
+
+    function openActivity(index) {
+      appState.currentActivityIndex = index;
+      renderCurrentActivity();
+      showView('activityView');
+    }
+
+    function restartCurrentActivity() {
+      renderCurrentActivity();
+    }
+
+    function goNextActivity() {
+      const unit = UNITS.find(u => u.id === appState.currentUnitId);
+      if (appState.currentActivityIndex + 1 < unit.activities.length) {
+        openActivity(appState.currentActivityIndex + 1);
+      } else {
+        backToUnit();
+      }
+    }
+
+    function markActivityDone(activityId, starsEarned = 2) {
+      if (!appState.completed[activityId]) {
+        appState.completed[activityId] = true;
+        appState.stars += starsEarned;
+        saveProgress();
+        updateGlobalStats();
+      }
+      document.getElementById('nextActivityTopBtn').classList.remove('hidden');
+      const unit = UNITS.find(u => u.id === appState.currentUnitId);
+      const hasNext = appState.currentActivityIndex + 1 < unit.activities.length;
+      showModal(
+        '🌟',
+        'Ottimo lavoro! / Great job!',
+        `Hai completato questa attività! (+${starsEarned} ⭐)`,
+        `<button onclick="closeModal(); restartCurrentActivity();" class="touch-btn px-5 py-3 rounded-xl bg-amber-100 text-amber-800 font-bold">🔄 Ripeti</button>
+         <button onclick="closeModal(); ${hasNext ? 'goNextActivity()' : 'backToUnit()'};" class="touch-btn px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold">${hasNext ? 'Avanti →' : 'Menu Unità'}</button>`
+      );
+      speakEN('Great job!');
+    }
+
+    // =========================================================================
+    // 7. RENDER HOME & UNIT DASHBOARD
+    // =========================================================================
+    function renderHome() {
+      const grid = document.getElementById('unitsGrid');
+      grid.innerHTML = UNITS.map(u => {
+        const doneInUnit = u.activities.filter(a => appState.completed[a.id]).length;
+        const totalInUnit = u.activities.length;
+        const pct = Math.round((doneInUnit / totalInUnit) * 100);
+        const isAllDone = doneInUnit === totalInUnit;
+
+        return `
+          <button onclick="openUnit('${u.id}')"
+            class="lim-card text-left bg-white rounded-3xl p-5 sm:p-6 border-2 ${isAllDone ? 'border-emerald-300' : 'border-slate-200'} shadow-sm hover:shadow-md hover:border-blue-400 transition flex flex-col gap-4 group">
+            <div class="flex items-start justify-between w-full">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${u.color} text-white flex items-center justify-center text-3xl sm:text-4xl shadow lim-emoji">
+                ${u.icon}
+              </div>
+              <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${isAllDone ? 'bg-emerald-100 text-emerald-800' : u.badge}">
+                ${isAllDone ? '✅ Fatto' : `Unit ${u.num}`}
+              </span>
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-blue-700 transition lim-scale-title">
+                ${u.num}. ${u.title}
+              </h3>
+              <p class="text-sm text-slate-600 font-medium mt-1 literacy-only">${u.itTitle}</p>
+            </div>
+            <div class="mt-auto w-full space-y-1.5">
+              <div class="flex justify-between text-xs font-bold text-slate-500">
+                <span>${doneInUnit}/${totalInUnit} attività</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r ${u.color} transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderUnitDashboard() {
+      const unit = UNITS.find(u => u.id === appState.currentUnitId);
+      document.getElementById('unitHeaderBadge').textContent = `Unit ${unit.num} • ${unit.title}`;
+      document.getElementById('unitBanner').className = `rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r ${unit.color}`;
+      document.getElementById('unitIconBig').textContent = unit.icon;
+      document.getElementById('unitTitle').textContent = unit.title;
+      document.getElementById('unitSubtitle').textContent = unit.itTitle;
+      document.getElementById('unitListenTitleBtn').onclick = () => speakEN(unit.title);
+
+      const actIcons = {
+        listenLook: '👀',
+        listenChoose: '👂',
+        match: '🔗',
+        alphabetBoard: '⌨️',
+        fillBlank: '✍️',
+        buildSentence: '🧩',
+        trueFalse: '✅',
+        memory: '🃏',
+        quiz: '🏆'
+      };
+
+      const grid = document.getElementById('activitiesGrid');
+      grid.innerHTML = unit.activities.map((a, idx) => {
+        const done = !!appState.completed[a.id];
+        return `
+          <button onclick="openActivity(${idx})"
+            class="lim-card text-left bg-white rounded-3xl p-6 border-2 ${done ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} shadow-sm hover:shadow-md hover:border-indigo-400 transition flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="text-4xl lim-emoji">${actIcons[a.type] || '🎯'}</span>
+              <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                ${done ? '✅ Completato' : `Attività ${idx + 1}`}
+              </span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 lim-scale-title">${a.title}</h3>
+            <p class="text-sm text-slate-600 font-medium">${a.itInst}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. ACTIVITY DISPATCHER
+    // =========================================================================
+    function renderCurrentActivity() {
+      const unit = UNITS.find(u => u.id === appState.currentUnitId);
+      const act = unit.activities[appState.currentActivityIndex];
+
+      document.getElementById('actTypeBadge').textContent = `${unit.title} • Attività ${appState.currentActivityIndex + 1}/${unit.activities.length}`;
+      document.getElementById('actInstruction').textContent = act.itInst;
+      document.getElementById('actListenInstructionBtn').onclick = () => speakIT(act.itInst);
+      document.getElementById('nextActivityTopBtn').classList.toggle('hidden', !appState.completed[act.id]);
+
+      const container = document.getElementById('activityContainer');
+      container.innerHTML = '';
+
+      switch (act.type) {
+        case 'listenLook': renderListenLook(container, unit, act); break;
+        case 'listenChoose': renderListenChoose(container, unit, act); break;
+        case 'match': renderMatch(container, unit, act); break;
+        case 'alphabetBoard': renderAlphabetBoard(container, unit, act); break;
+        case 'fillBlank': renderFillBlank(container, unit, act); break;
+        case 'buildSentence': renderBuildSentence(container, unit, act); break;
+        case 'trueFalse': renderTrueFalse(container, unit, act); break;
+        case 'memory': renderMemory(container, unit, act); break;
+        case 'quiz': renderQuiz(container, unit, act); break;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 1: LISTEN & LOOK (Ascolta e guarda)
+    // -------------------------------------------------------------------------
+    function renderListenLook(container, unit, act) {
+      const items = unit.vocab;
+      container.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          ${items.map(v => `
+            <button onclick="speakEN('${v.en.replace(/'/g, "\\'")}')"
+              class="lim-card p-5 rounded-3xl border-2 ${v.color} hover:shadow-lg hover:scale-[1.02] transition flex flex-col items-center justify-center text-center gap-3 focus:outline-none">
+              <div class="text-5xl sm:text-6xl lim-emoji">${v.icon}</div>
+              <div class="text-toggleable space-y-1">
+                <div class="text-lg sm:text-xl font-extrabold text-slate-900">${v.en}</div>
+                <div class="text-xs sm:text-sm font-medium text-slate-600 literacy-only">${v.it}</div>
+              </div>
+              <div class="mt-1 px-4 py-1.5 rounded-full bg-white/90 text-blue-700 font-bold text-xs shadow-sm flex items-center gap-1">
+                🔊 Ascolta
+              </div>
+            </button>
+          `).join('')}
+        </div>
+        <div class="mt-8 flex justify-center">
+          <button onclick="markActivityDone('${act.id}', 1)"
+            class="touch-btn lim-btn px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg shadow-lg">
+            ✅ Ho ascoltato e ripetuto!
+          </button>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 2: LISTEN & CHOOSE (Ascolta e scegli)
+    // -------------------------------------------------------------------------
+    function renderListenChoose(container, unit, act) {
+      const pool = (act.customPool || unit.vocab).slice(0, 8);
+      let round = 0;
+      const totalRounds = Math.min(4, pool.length);
+      const targets = shuffle([...pool]).slice(0, totalRounds);
+
+      function renderRound() {
+        if (round >= totalRounds) {
+          markActivityDone(act.id, 2);
+          return;
+        }
+        const target = targets[round];
+        const distractors = shuffle(pool.filter(p => p.en !== target.en)).slice(0, 3);
+        const options = shuffle([target, ...distractors]);
+
+        container.innerHTML = `
+          <div class="text-center space-y-6">
+            <div class="text-sm font-bold text-slate-500">Domanda ${round + 1} di ${totalRounds}</div>
+            <button onclick="speakEN('${target.en.replace(/'/g, "\\'")}')"
+              class="touch-btn lim-btn mx-auto px-8 py-5 rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xl sm:text-2xl shadow-lg hover:shadow-xl flex items-center gap-3">
+              <span class="text-3xl">🔊</span> Ascolta
+            </button>
+            <div class="grid grid-cols-2 gap-4 max-w-2xl mx-auto pt-2">
+              ${options.map(opt => `
+                <button onclick="checkLC('${opt.en.replace(/'/g, "\\'")}', '${target.en.replace(/'/g, "\\'")}', this)"
+                  class="lim-card p-6 rounded-3xl border-2 ${opt.color} hover:border-blue-500 transition flex flex-col items-center justify-center gap-3">
+                  <div class="text-5xl sm:text-6xl lim-emoji">${opt.icon}</div>
+                  <div class="text-toggleable font-extrabold text-slate-800 literacy-only">${opt.en}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        setTimeout(() => speakEN(target.en), 250);
+      }
+
+      window.checkLC = (chosen, expected, btn) => {
+        if (chosen === expected) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-100');
+          showBanner('Bravo! Correct!', '🎉', 'success');
+          speakEN('Great!');
+          round++;
+          setTimeout(renderRound, 800);
+        } else {
+          btn.classList.add('animate-shake', 'border-rose-400');
+          showBanner('Riprova! Ascolta ancora.', '💪', 'error');
+          speakEN(expected);
+          setTimeout(() => btn.classList.remove('animate-shake', 'border-rose-400'), 600);
+        }
+      };
+
+      renderRound();
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 3: MATCH (Abbina)
+    // -------------------------------------------------------------------------
+    function renderMatch(container, unit, act) {
+      const pairs = shuffle([...unit.vocab]).slice(0, 4);
+      const leftItems = shuffle([...pairs]);
+      const rightItems = shuffle([...pairs]);
+      let selectedLeft = null;
+      let matchedCount = 0;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-2 gap-4 sm:gap-8 max-w-3xl mx-auto">
+          <div class="space-y-3">
+            ${leftItems.map(item => `
+              <button data-key="${item.en}" onclick="selectMatchLeft(this, '${item.en.replace(/'/g, "\\'")}')"
+                class="match-left w-full touch-btn p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-blue-400 flex items-center justify-center gap-2 text-4xl lim-emoji">
+                ${item.icon}
+              </button>
+            `).join('')}
+          </div>
+          <div class="space-y-3">
+            ${rightItems.map(item => `
+              <button data-key="${item.en}" onclick="selectMatchRight(this, '${item.en.replace(/'/g, "\\'")}')"
+                class="match-right w-full touch-btn lim-btn p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 flex items-center justify-center gap-2 font-extrabold text-slate-900">
+                <span class="text-blue-600">🔊</span>
+                <span class="text-toggleable">${item.en}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      window.selectMatchLeft = (btn, key) => {
+        if (btn.disabled) return;
+        document.querySelectorAll('.match-left').forEach(b => b.classList.remove('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-300'));
+        btn.classList.add('border-blue-600', 'bg-blue-50', 'ring-2', 'ring-blue-300');
+        selectedLeft = { btn, key };
+        speakEN(key);
+      };
+
+      window.selectMatchRight = (btn, key) => {
+        speakEN(key);
+        if (btn.disabled || !selectedLeft) return;
+        if (selectedLeft.key === key) {
+          selectedLeft.btn.disabled = true;
+          btn.disabled = true;
+          selectedLeft.btn.className = 'match-left w-full touch-btn p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 flex items-center justify-center text-4xl opacity-80';
+          btn.className = 'match-right w-full touch-btn p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 flex items-center justify-center gap-2 font-extrabold text-emerald-900 opacity-80';
+          selectedLeft = null;
+          matchedCount++;
+          showBanner('Esatto!', '✅', 'success');
+          if (matchedCount === pairs.length) {
+            setTimeout(() => markActivityDone(act.id, 2), 600);
+          }
+        } else {
+          btn.classList.add('animate-shake', 'border-rose-500');
+          showBanner('Riprova!', '🔄', 'error');
+          setTimeout(() => btn.classList.remove('animate-shake', 'border-rose-500'), 500);
+        }
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 4: ALPHABET BOARD (Tastiera Alfabeto + Spell Name)
+    // -------------------------------------------------------------------------
+    function renderAlphabetBoard(container, unit, act) {
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      const vowels = new Set(['A', 'E', 'I', 'O', 'U']);
+      let spelled = '';
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <!-- Name Spelling Bar -->
+          <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+              <span class="text-sm font-bold text-slate-500">Il tuo nome:</span>
+              <div id="spelledDisplay" class="min-h-[44px] min-w-[160px] px-4 py-2 bg-white border-2 border-violet-200 rounded-xl font-extrabold text-2xl tracking-widest text-violet-700 flex items-center"></div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="spellOutName()" class="touch-btn px-4 py-2 rounded-xl bg-violet-600 text-white font-bold">🔊 Ascolta</button>
+              <button onclick="clearSpelledName()" class="touch-btn px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold">⌫ Cancella</button>
+            </div>
+          </div>
+
+          <!-- A-Z Grid -->
+          <div class="grid grid-cols-5 sm:grid-cols-7 md:grid-cols-9 gap-2.5">
+            ${letters.map(l => `
+              <button onclick="tapLetter('${l}')"
+                class="touch-btn h-16 sm:h-20 rounded-2xl border-2 font-extrabold text-2xl sm:text-3xl shadow-sm transition active:scale-95 ${vowels.has(l) ? 'bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100' : 'bg-white border-slate-200 text-slate-800 hover:border-violet-400 hover:bg-violet-50'}">
+                ${l}
+              </button>
+            `).join('')}
+          </div>
+          <p class="text-center text-xs font-semibold text-rose-600">Le lettere in rosso sono le vocali: A, E, I, O, U</p>
+
+          <div class="flex justify-center pt-2">
+            <button onclick="markActivityDone('${act.id}', 2)"
+              class="touch-btn lim-btn px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg shadow-lg">
+              ✅ Ho finito!
+            </button>
+          </div>
+        </div>
+      `;
+
+      window.tapLetter = (l) => {
+        speakEN(l);
+        if (spelled.length < 12) {
+          spelled += l;
+          document.getElementById('spelledDisplay').textContent = spelled;
+        }
+      };
+      window.clearSpelledName = () => {
+        spelled = '';
+        document.getElementById('spelledDisplay').textContent = '';
+      };
+      window.spellOutName = () => {
+        if (!spelled) return;
+        speakEN(spelled.split('').join(' '));
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 5: FILL IN THE BLANK (Completa la frase)
+    // -------------------------------------------------------------------------
+    function renderFillBlank(container, unit, act) {
+      let idx = 0;
+
+      function renderItem() {
+        if (idx >= act.items.length) {
+          markActivityDone(act.id, 2);
+          return;
+        }
+        const item = act.items[idx];
+        container.innerHTML = `
+          <div class="text-center space-y-6 max-w-xl mx-auto">
+            <div class="text-sm font-bold text-slate-500">Frase ${idx + 1} di ${act.items.length}</div>
+            <div class="text-6xl lim-emoji">${item.icon}</div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-2xl py-5 px-4">
+              ${item.before} <span class="inline-block min-w-[70px] border-b-4 border-indigo-500 text-indigo-600 mx-1">___</span> ${item.after}
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+              ${item.options.map(opt => `
+                <button onclick="checkFB('${opt}', '${item.correct}', '${item.before} ${item.correct} ${item.after}')"
+                  class="touch-btn lim-btn min-w-[110px] px-6 py-4 rounded-2xl border-2 border-indigo-200 bg-white hover:bg-indigo-50 hover:border-indigo-500 font-extrabold text-xl text-indigo-900 shadow-sm">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      window.checkFB = (chosen, correct, fullSentence) => {
+        if (chosen === correct) {
+          showBanner('Ottimo! ' + fullSentence, '🎉', 'success');
+          speakEN(fullSentence);
+          idx++;
+          setTimeout(renderItem, 900);
+        } else {
+          showBanner('Riprova!', '💪', 'error');
+        }
+      };
+
+      renderItem();
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 6: BUILD THE SENTENCE (Costruisci la frase)
+    // -------------------------------------------------------------------------
+    function renderBuildSentence(container, unit, act) {
+      let sIdx = 0;
+
+      function renderSentence() {
+        if (sIdx >= act.sentences.length) {
+          markActivityDone(act.id, 3);
+          return;
+        }
+        const s = act.sentences[sIdx];
+        const targetText = s.words.join(' ');
+        const shuffledWords = shuffle([...s.words]);
+        let selected = [];
+
+        container.innerHTML = `
+          <div class="text-center space-y-6 max-w-2xl mx-auto">
+            <div class="text-sm font-bold text-slate-500">Frase ${sIdx + 1} di ${act.sentences.length}</div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="text-6xl lim-emoji">${s.icon}</div>
+              <div class="text-base sm:text-lg font-bold text-slate-600 literacy-only">${s.it}</div>
+              <button onclick="speakEN('${targetText.replace(/'/g, "\\'")}')" class="touch-btn px-4 py-2 rounded-xl bg-blue-50 text-blue-700 font-bold text-sm border border-blue-200">
+                🔊 Ascolta la frase
+              </button>
+            </div>
+
+            <!-- Drop zone -->
+            <div id="bsDropZone" class="min-h-[72px] p-3 bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl flex flex-wrap items-center justify-center gap-2">
+              <span class="text-slate-400 font-medium text-sm">Tocca le parole qui sotto...</span>
+            </div>
+
+            <!-- Word Tiles -->
+            <div id="bsTiles" class="flex flex-wrap justify-center gap-3">
+              ${shuffledWords.map((w, i) => `
+                <button data-idx="${i}" onclick="pickTile(this, '${w.replace(/'/g, "\\'")}')"
+                  class="touch-btn lim-btn px-5 py-3 rounded-2xl bg-white border-2 border-indigo-200 text-indigo-900 font-extrabold text-lg sm:text-xl shadow-sm hover:border-indigo-500">
+                  ${w}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex justify-center gap-3 pt-2">
+              <button onclick="renderBuildSentenceReset()" class="touch-btn px-5 py-3 rounded-xl bg-slate-200 text-slate-700 font-bold">🔄 Ricomincia</button>
+              <button onclick="checkBuiltSentence()" class="touch-btn px-6 py-3 rounded-xl bg-emerald-600 text-white font-extrabold shadow">✅ Controlla</button>
+            </div>
+          </div>
+        `;
+
+        window.pickTile = (btn, word) => {
+          btn.disabled = true;
+          btn.classList.add('opacity-30');
+          selected.push(word);
+          const dz = document.getElementById('bsDropZone');
+          dz.innerHTML = selected.map(w => `<span class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-lg shadow">${w}</span>`).join('');
+          speakEN(word);
+        };
+
+        window.renderBuildSentenceReset = () => renderSentence();
+
+        window.checkBuiltSentence = () => {
+          const built = selected.join(' ');
+          if (built === targetText) {
+            showBanner('Perfetto! ' + targetText, '🎉', 'success');
+            speakEN(targetText);
+            sIdx++;
+            setTimeout(renderSentence, 1000);
+          } else {
+            showBanner('Riprova l’ordine delle parole!', '💪', 'error');
+            speakEN(targetText);
+          }
+        };
+      }
+
+      renderSentence();
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 7: TRUE OR FALSE (Vero o Falso)
+    // -------------------------------------------------------------------------
+    function renderTrueFalse(container, unit, act) {
+      let idx = 0;
+
+      function renderItem() {
+        if (idx >= act.items.length) {
+          markActivityDone(act.id, 2);
+          return;
+        }
+        const item = act.items[idx];
+        container.innerHTML = `
+          <div class="text-center space-y-6 max-w-xl mx-auto">
+            <div class="text-sm font-bold text-slate-500">Domanda ${idx + 1} di ${act.items.length}</div>
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 space-y-4">
+              <div class="text-7xl lim-emoji">${item.shownIcon}</div>
+              <button onclick="speakEN('${item.en.replace(/'/g, "\\'")}')"
+                class="touch-btn mx-auto px-6 py-3 rounded-2xl bg-blue-600 text-white font-extrabold text-xl shadow flex items-center gap-2">
+                <span>🔊</span> <span class="text-toggleable">${item.en}</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <button onclick="checkTF(true, ${item.isTrue})"
+                class="touch-btn lim-btn py-5 rounded-3xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-2xl shadow-lg flex items-center justify-center gap-2">
+                ✅ VERO
+              </button>
+              <button onclick="checkTF(false, ${item.isTrue})"
+                class="touch-btn lim-btn py-5 rounded-3xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-2xl shadow-lg flex items-center justify-center gap-2">
+                ❌ FALSO
+              </button>
+            </div>
+          </div>
+        `;
+        setTimeout(() => speakEN(item.en), 250);
+      }
+
+      window.checkTF = (userAns, correctAns) => {
+        if (userAns === correctAns) {
+          showBanner('Corretto!', '🎉', 'success');
+          speakEN('Yes! Correct!');
+          idx++;
+          setTimeout(renderItem, 750);
+        } else {
+          showBanner('Riprova!', '🔄', 'error');
+        }
+      };
+
+      renderItem();
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 8: MEMORY GAME (Memory)
+    // -------------------------------------------------------------------------
+    function renderMemory(container, unit, act) {
+      const base = shuffle([...unit.vocab]).slice(0, 4);
+      const deck = shuffle([
+        ...base.map((b, i) => ({ pairId: i, content: b.icon, isIcon: true, en: b.en })),
+        ...base.map((b, i) => ({ pairId: i, content: b.en, isIcon: false, en: b.en }))
+      ]);
+
+      let flipped = [];
+      let matched = 0;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto">
+          ${deck.map((c, idx) => `
+            <div class="memory-card h-28 sm:h-32 cursor-pointer" onclick="flipCard(${idx}, this)" data-pair="${c.pairId}">
+              <div class="memory-inner relative w-full h-full">
+                <div class="memory-front absolute inset-0 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl shadow flex items-center justify-center text-white text-3xl font-extrabold border-2 border-blue-400">
+                  ?
+                </div>
+                <div class="memory-back absolute inset-0 bg-white border-2 border-indigo-300 rounded-2xl shadow flex items-center justify-center p-2 text-center ${c.isIcon ? 'text-5xl' : 'text-lg sm:text-xl font-extrabold text-slate-900'}">
+                  ${c.content}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      window.flipCard = (idx, el) => {
+        if (el.classList.contains('flipped') || el.classList.contains('matched') || flipped.length === 2) return;
+        el.classList.add('flipped');
+        speakEN(deck[idx].en);
+        flipped.push({ idx, el, pairId: deck[idx].pairId });
+
+        if (flipped.length === 2) {
+          if (flipped[0].pairId === flipped[1].pairId) {
+            flipped[0].el.classList.add('matched');
+            flipped[1].el.classList.add('matched');
+            flipped = [];
+            matched++;
+            showBanner('Coppia trovata!', '🌟', 'success');
+            if (matched === base.length) {
+              setTimeout(() => markActivityDone(act.id, 3), 700);
+            }
+          } else {
+            setTimeout(() => {
+              flipped[0].el.classList.remove('flipped');
+              flipped[1].el.classList.remove('flipped');
+              flipped = [];
+            }, 850);
+          }
+        }
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTIVITY 9: MINI QUIZ (Verifica finale)
+    // -------------------------------------------------------------------------
+    function renderQuiz(container, unit, act) {
+      let qIdx = 0;
+      let score = 0;
+
+      function renderQ() {
+        if (qIdx >= act.questions.length) {
+          markActivityDone(act.id, 3);
+          return;
+        }
+        const q = act.questions[qIdx];
+        container.innerHTML = `
+          <div class="text-center space-y-6 max-w-xl mx-auto">
+            <div class="text-sm font-bold text-slate-500">Domanda ${qIdx + 1} di ${act.questions.length}</div>
+            <div class="text-6xl lim-emoji">${q.promptIcon}</div>
+            <button onclick="speakEN('${q.promptEN.replace(/'/g, "\\'")}')"
+              class="touch-btn mx-auto px-6 py-3 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-900 font-extrabold text-xl flex items-center gap-2">
+              <span>🔊</span> ${q.promptEN}
+            </button>
+            <div class="grid grid-cols-1 gap-3">
+              ${q.options.map(opt => `
+                <button onclick="checkQuiz('${opt.replace(/'/g, "\\'")}', '${q.correct.replace(/'/g, "\\'")}')"
+                  class="touch-btn lim-btn w-full py-4 px-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50 font-extrabold text-lg text-slate-800 shadow-sm">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      window.checkQuiz = (chosen, correct) => {
+        if (chosen === correct) {
+          score++;
+          showBanner('Ottimo!', '⭐', 'success');
+          speakEN('Good job!');
+          qIdx++;
+          setTimeout(renderQ, 750);
+        } else {
+          showBanner('Riprova!', '💪', 'error');
+        }
+      };
+
+      renderQ();
+    }
+
+    // =========================================================================
+    // 9. HELPERS & INIT
+    // =========================================================================
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      updateModeButtons();
+      updateGlobalStats();
+      renderHome();
+      // Preload voices
+      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+    });
+  </script>
+</body>
+</html>
